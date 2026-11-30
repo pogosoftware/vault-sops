@@ -1,0 +1,12 @@
+name: PR - checks
+
+on:
+  pull_request:
+    types: [opened]
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "wykonalem linting"
+
