@@ -1,6 +1,7 @@
 name: Vault - terraform
 
 on:
+  pull_request:
   workflow_dispatch:
     inputs:
       environment:
