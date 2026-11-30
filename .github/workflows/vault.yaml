@@ -1,0 +1,25 @@
+name: Vault - terraform
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Środowisko"
+        type: environment
+        required: true
+        default: vault
+  pull_request:
+    types: [opened]
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "wykonalem plan"
+
+  apply:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'dev' }}
+    steps:
+      - run: echo "wykonalem apply"
