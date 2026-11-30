@@ -19,6 +19,6 @@ jobs:
   apply:
     needs: plan
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment || 'dev' }}
+    environment: vault
     steps:
       - run: echo "wykonalem apply"
