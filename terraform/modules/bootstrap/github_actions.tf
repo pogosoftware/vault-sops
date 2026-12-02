@@ -2,9 +2,11 @@
 # GitHub Actions -> AWS (OIDC) - access to the state of the secrets/<env> units
 #
 # The workflow (aws-actions/configure-aws-credentials) exchanges the GitHub OIDC
-# token for this role. Same "sub" claims as the Vault JWT roles:
-#   repo:<repo>:pull_request         -> plan job
-#   repo:<repo>:environment:<env>    -> apply job (after environment approval)
+# token for this role. Same "sub" claims as the Vault JWT roles, in GitHub's
+# immutable format (owner and repository IDs - a renamed / re-created
+# repository with the same name does not match):
+#   repo:<owner>@<owner_id>/<name>@<repo_id>:pull_request       -> plan job
+#   repo:<owner>@<owner_id>/<name>@<repo_id>:environment:<env>  -> apply job (after environment approval)
 # The role reaches only the secrets/ prefix of the state bucket - never the
 # bootstrap / sops state.
 # -----------------------------------------------------------------------------
@@ -12,9 +14,14 @@ locals {
   github_oidc_url       = "https://token.actions.githubusercontent.com"
   github_secrets_prefix = "secrets/"
   github_oidc_provider  = var.github_oidc_provider_create ? aws_iam_openid_connect_provider.github[0].arn : data.aws_iam_openid_connect_provider.github[0].arn
+  github_subject_prefix = format(
+    "repo:%s@%d/%s@%d",
+    split("/", var.github_repository)[0], var.github_repository_owner_id,
+    split("/", var.github_repository)[1], var.github_repository_id,
+  )
   github_actions_subject = concat(
-    ["repo:${var.github_repository}:pull_request"],
-    [for env in var.github_environments : "repo:${var.github_repository}:environment:${env}"],
+    ["${local.github_subject_prefix}:pull_request"],
+    [for env in var.github_environments : "${local.github_subject_prefix}:environment:${env}"],
   )
 }
 

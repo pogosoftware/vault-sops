@@ -88,6 +88,16 @@ variable "github_repository" {
   }
 }
 
+variable "github_repository_owner_id" {
+  description = "Numeric ID of the owner (user / organization) of github_repository - part of the immutable sub claim (GET /orgs/<owner> -> id)."
+  type        = number
+}
+
+variable "github_repository_id" {
+  description = "Numeric ID of github_repository - part of the immutable sub claim (GET /repos/<owner>/<name> -> id)."
+  type        = number
+}
+
 variable "github_environments" {
   description = "GitHub environments (= secrets/<env> units) whose apply jobs may assume the role."
   type        = list(string)

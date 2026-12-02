@@ -58,7 +58,7 @@ resource "vault_jwt_auth_backend_role" "secrets_plan" {
   role_type       = "jwt"
   user_claim      = "sub"
   bound_audiences = [var.github_oidc_audience]
-  bound_claims    = { sub = "repo:${var.github_repository}:pull_request" }
+  bound_claims    = { sub = "${local.github_subject_prefix}:pull_request" }
   token_policies  = [vault_policy.secrets_plan.name]
   token_ttl       = var.github_token_ttl
   token_max_ttl   = var.github_token_ttl
@@ -72,7 +72,7 @@ resource "vault_jwt_auth_backend_role" "secrets_apply" {
   role_type       = "jwt"
   user_claim      = "sub"
   bound_audiences = [var.github_oidc_audience]
-  bound_claims    = { sub = "repo:${var.github_repository}:environment:${each.key}" }
+  bound_claims    = { sub = "${local.github_subject_prefix}:environment:${each.key}" }
   token_policies  = [vault_policy.secrets_apply[each.key].name]
   token_ttl       = var.github_token_ttl
   token_max_ttl   = var.github_token_ttl
