@@ -1,0 +1,18 @@
+# Each environment is encrypted with its own age key (age-keygen, see README "SOPS").
+# The private keys live in Vault KV <env>/sops (key age_key) and in the local
+# sops keys file; .sops.yaml holds only the public keys (recipients).
+# Only stringData is encrypted (all its keys go to Vault KV <env>/config).
+#
+# Replace the placeholders with the output of: age-keygen -y <file with the private key>
+creation_rules:
+  - path_regex: secrets/dev/.*\.ya?ml$
+    age: age1wlg8w6dumwpad6qfx7vryt8kx326nd288708g9vss5cjszxjp3ksq7s7gw
+    encrypted_regex: ^stringData$
+
+  - path_regex: secrets/stg/.*\.ya?ml$
+    age: age14af4esdkcy2yw0rzlx5sp4atgyctua4j3alqhux89n4v2dde9q9s6tvmjs
+    encrypted_regex: ^stringData$
+
+  - path_regex: secrets/prd/.*\.ya?ml$
+    age: age1an7vw2lkentx5py5kzv5e49zsryh2ml7f89ph2r2g493qarhs3xstcnxf2
+    encrypted_regex: ^stringData$
