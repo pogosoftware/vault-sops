@@ -2,23 +2,20 @@ name: Vault - terraform
 
 on:
   pull_request:
-  workflow_dispatch:
-    inputs:
-      environment:
-        description: "Środowisko"
-        type: environment
-        required: true
-        default: vault
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC token -> Vault JWT auth
 
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "wykonalem plan"
-
-  apply:
-    needs: plan
-    runs-on: ubuntu-latest
-    environment: vault
-    steps:
-      - run: echo "wykonalem apply"
+  # One plan -> apply pair per environment (reusable workflow, so every
+  # environment has its own has_changes output and its own approval).
+  secrets:
+    name: secrets (${{ matrix.environment }})
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [dev, stg, prd]
+    uses: ./.github/workflows/terraform-secrets.yaml
+    with:
+      environment: ${{ matrix.environment }}
