@@ -230,8 +230,10 @@ the same way: an OIDC token with `aud` = `sts.amazonaws.com` → `AssumeRoleWith
 1. The job has `permissions: id-token: write`, so it can request a **GitHub OIDC token** (a JWT signed by
    `https://token.actions.githubusercontent.com`, valid for a few minutes). Among others it contains:
    - `aud` = `vault` (set in the workflow, `jwtGithubAudience`),
-   - `sub` = the job context, e.g. `repo:pogosoftware/vault-sops:pull_request` or
-     `repo:pogosoftware/vault-sops:environment:prd`.
+   - `sub` = the job context in GitHub's immutable format (owner and repository IDs), e.g.
+     `repo:pogosoftware@99807267/vault-sops@1477539313:pull_request` or
+     `repo:pogosoftware@99807267/vault-sops@1477539313:environment:prd`
+     (IDs: `github_repository_owner_id` / `github_repository_id` in `bootstrap` and `sops`).
 2. `hashicorp/vault-action` sends this JWT to `auth/github-actions/login` with the role name.
 3. Vault fetches GitHub's public keys (`oidc_discovery_url` → JWKS), verifies the signature, `iss`, `aud`
    and **`sub` must exactly match the role's `bound_claims.sub`**.

@@ -35,8 +35,11 @@ inputs = {
   state_bucket_prefix = include.state.locals.state_bucket_prefix
 
   # GitHub Actions -> AWS (OIDC), state of the secrets/<env> units
-  github_repository   = "pogosoftware/vault-sops"
-  github_environments = ["dev", "stg", "prd"]
+  # IDs = immutable sub claim (public identifiers, not secrets) - must match terraform/live/sops
+  github_repository          = "pogosoftware/vault-sops"
+  github_repository_owner_id = 99807267
+  github_repository_id       = 1477539313
+  github_environments        = ["dev", "stg", "prd"]
 
   # false = no HCP resources (no cost) - an existing Vault at local_vault_address.
   # Switching true -> false destroys the cluster - the age keys have to be written

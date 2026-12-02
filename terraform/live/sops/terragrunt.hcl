@@ -52,6 +52,10 @@ generate "provider" {
 }
 
 inputs = {
-  environments      = ["dev", "stg", "prd"]
-  github_repository = "pogosoftware/vault-sops"
+  environments = ["dev", "stg", "prd"]
+
+  # IDs = immutable sub claim (public identifiers, not secrets) - must match terraform/live/bootstrap
+  github_repository          = "pogosoftware/vault-sops"
+  github_repository_owner_id = 99807267
+  github_repository_id       = 1477539313
 }
