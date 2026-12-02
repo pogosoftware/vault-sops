@@ -21,10 +21,10 @@ variable "state_noncurrent_version_days" {
 variable "hcp_vault_enabled" {
   description = <<-EOT
     Create the HCP Vault cluster. false = no HCP resources (no cost); the sops
-    unit then targets local_vault_address (docker compose) with VAULT_TOKEN from env.
+    unit then targets an existing Vault at local_vault_address with VAULT_TOKEN from env.
     Switching true -> false DESTROYS the cluster with all its data - re-apply the
     sops and secrets/<env> units on the new Vault afterwards (README,
-    "Przenoszenie local <-> HCP").
+    "Moving to another Vault").
   EOT
   type        = bool
   default     = false
@@ -70,7 +70,7 @@ variable "hcp_vault_ip_allowlist" {
 }
 
 variable "local_vault_address" {
-  description = "Vault address returned when hcp_vault_enabled = false (docker compose Vault)."
+  description = "Address of an existing Vault, returned when hcp_vault_enabled = false."
   type        = string
   default     = "http://127.0.0.1:8200"
 }

@@ -38,9 +38,9 @@ inputs = {
   github_repository   = "pogosoftware/vault-sops"
   github_environments = ["dev", "stg", "prd"]
 
-  # false = demo on the local docker compose Vault, no HCP cost.
+  # false = no HCP resources (no cost) - an existing Vault at local_vault_address.
   # Switching true -> false destroys the cluster - the age keys have to be written
-  # to the new Vault again (README, "Przenoszenie local <-> HCP").
+  # to the new Vault again (README, "Moving to another Vault").
   hcp_vault_enabled    = true
   hcp_region           = include.state.locals.aws_region
   hcp_vault_tier       = "dev"

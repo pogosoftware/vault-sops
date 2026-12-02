@@ -45,7 +45,7 @@ terraform.rc
 # Uncomment the line below if you want to ignore planout files.
 # planout
 
-# Docker compose secrets
+# Local environment files
 .env
 
 # age private keys - never commit (the keys live in Vault KV <env>/sops and in

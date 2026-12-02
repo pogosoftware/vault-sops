@@ -2,7 +2,7 @@
 #
 # The Vault address / namespace / token come from the bootstrap unit:
 #   - HCP Vault enabled:  public endpoint, namespace "admin", HCP admin token,
-#   - HCP Vault disabled: local docker compose Vault, VAULT_TOKEN from env (root token).
+#   - HCP Vault disabled: existing Vault at local_vault_address, VAULT_TOKEN from env.
 #
 #   (cd ../bootstrap && terragrunt apply)   # also refreshes the HCP admin token
 #   terragrunt apply
