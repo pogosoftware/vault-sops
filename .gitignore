@@ -1,5 +1,7 @@
 # Local .terraform directories
 .terraform/
+.terragrunt-cache/
+.actions-runner/
 
 # .tfstate files
 *.tfstate
@@ -42,3 +44,13 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Local environment files
+.env
+
+# age private keys - never commit (the keys live in Vault KV <env>/sops and in
+# the local sops keys file)
+keys/
+*.agekey
+keys.txt
+.decrypted~secrets.yaml

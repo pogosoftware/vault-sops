@@ -1,0 +1,55 @@
+name: Setup Terraform + Terragrunt
+description: >-
+  Checks the repository variables the secrets workflow needs and installs
+  Terraform and Terragrunt on a GitHub-hosted (Linux x64) runner.
+
+inputs:
+  terraform-version:
+    description: Terraform version (>= 1.11 - write-only attributes, ephemeral variables).
+    required: true
+  terragrunt-version:
+    description: Terragrunt version (without the "v" prefix).
+    required: true
+  terragrunt-sha256:
+    description: SHA-256 of terragrunt_linux_amd64 for that version (SHA256SUMS of the release).
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # GitHub-hosted runners reach only public endpoints - VAULT_ADDR must be
+    # a publicly reachable Vault (HCP Vault public endpoint).
+    - name: Check repository variables
+      shell: bash
+      run: |
+        missing=0
+        for name in VAULT_ADDR AWS_ROLE_ARN; do
+          if [[ -z "${!name:-}" ]]; then
+            echo "::error::Repository variable ${name} is not set (Settings -> Secrets and variables -> Actions -> Variables)."
+            missing=1
+          fi
+        done
+        exit "$missing"
+
+    - name: Install Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: ${{ inputs.terraform-version }}
+        # The wrapper intercepts terraform's stdout / exit code - Terragrunt needs the raw binary.
+        terraform_wrapper: false
+
+    - name: Install Terragrunt
+      shell: bash
+      env:
+        TG_VERSION: ${{ inputs.terragrunt-version }}
+        TG_SHA256: ${{ inputs.terragrunt-sha256 }}
+      run: |
+        set -euo pipefail
+        bin_dir="$RUNNER_TEMP/terragrunt-bin"
+        mkdir -p "$bin_dir"
+        curl -fsSL -o "$bin_dir/terragrunt" \
+          "https://github.com/gruntwork-io/terragrunt/releases/download/v${TG_VERSION}/terragrunt_linux_amd64"
+        echo "${TG_SHA256}  $bin_dir/terragrunt" | sha256sum --check --strict
+        chmod +x "$bin_dir/terragrunt"
+        echo "$bin_dir" >> "$GITHUB_PATH"
+        "$bin_dir/terragrunt" --version
